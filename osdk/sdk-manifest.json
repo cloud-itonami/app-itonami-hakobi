@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hakobi-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiHakobi",
+  "ontologySha256": "baf499cbf7ccac7bbe230561ad77f08bf412f3ffae3605a798ed1d046aba4cc2",
+  "ontologyMetadataSha256": "c1658854ae926298788d4125a6a4dcd6853753c3c0e0629a6836e8d334970874",
+  "sdkTreeSha256": "5a78900ca7c153cee7f76addc7990c943811306eec1ea07b7b9dbda2314f1d6e",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "154eeced293fff3331d84cdc11346b1d9777dedd9ed290e5f42924e57b30f49f"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f15ec1b63f4a2b28c23f16e724cecf664197cf94e0e7afdc7da924221e12f7c1"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "273fb7d2d34963c633bf50b32c82badfb1eb86aed545cefccc05820b84fb95c1"
+    },
+    {
+      "path": "sdk/ontology/actions/calibrateMeasurementSource.ts",
+      "sha256": "332f427a9abbf74b8ef7fb7c080fdcaf818a858dfac084cc3ead109efe735e14"
+    },
+    {
+      "path": "sdk/ontology/actions/detectCircularTraffic.ts",
+      "sha256": "c2f4eb28d4a7c9b0fa8eb6d964feb1dbc4f7e20db8d1904d78d8f2d2da663880"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateAdditionalityGate.ts",
+      "sha256": "c4e4f5c31946fb372f302bfbdb0ebf8f71b74607eca8474cf15b8042cc05f2a5"
+    },
+    {
+      "path": "sdk/ontology/actions/finalizeRewardBasis.ts",
+      "sha256": "07b7bd0395e43b03b3f954e1349a3fd68bc58f1f7128cc4b4af626accb67c241"
+    },
+    {
+      "path": "sdk/ontology/actions/submitDeliveryClaim.ts",
+      "sha256": "dbeec3073b00ecf9aab061b3126115be82bb23f1dfb2353dff5b44b0a455adfe"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fafaf3a7aec4a0b668c328bef9f42adda75b58c15c0e9d13634453def008c6c5"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "8d9bc47440d1586b4f9bd5171c5afdf88aff154816238d2623b2c047be0626a5"
+    },
+    {
+      "path": "sdk/ontology/objects/DeliveryClaim.ts",
+      "sha256": "e7006050d6a613c00c20cdcde3817001a1b32653a01300aef171a6d87261ea34"
+    },
+    {
+      "path": "sdk/ontology/objects/DemandEndpoint.ts",
+      "sha256": "363ae06ace90849301ef0ce1a9ad6a92dae352734670f1c14c4c172b6fbe5e4b"
+    },
+    {
+      "path": "sdk/ontology/objects/MeasurementSource.ts",
+      "sha256": "05e459f0a0474a7ae37bd0250766ac4926a2307d816e52e3a81a777531041b66"
+    },
+    {
+      "path": "sdk/ontology/objects/RewardBasis.ts",
+      "sha256": "1e60e60d95648da1e157624688626874d7b2bda1718add4ca3c5484421d1de50"
+    },
+    {
+      "path": "sdk/ontology/objects/VdtGateRecord.ts",
+      "sha256": "8e41aa3328c65dfd57b5c1a569d9f796e41e5d22dcec2c5620be481a2c7f1089"
+    },
+    {
+      "path": "sdk/ontology/objects/VerificationGate.ts",
+      "sha256": "e0881595497d2c5220c9fde580f37c6ffa72bb07ca46f540181b4ec427a989e3"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
