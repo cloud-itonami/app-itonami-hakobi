@@ -18,16 +18,18 @@ import type {
 export namespace RewardBasis {
   export type PropertyKeys =
     | 'additionalityScore'
-    | 'basisTimestamp'
-    | 'claimId'
+    | 'basisId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'eligibleBytes'
+    | 'entityId'
     | 'executionMode'
+    | 'finalizedTimestamp'
     | 'governanceStatus'
-    | 'leakageRatio'
-    | 'rewardAmount'
-    | 'rewardBasisId'
+    | 'isFinalized'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'totalVerifiedBytes'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -45,15 +47,15 @@ export namespace RewardBasis {
     /**
      *   property status: active
      *
-     *   display name: 'BasisTimestamp'
+     *   display name: 'BasisId'
      */
-    readonly basisTimestamp: $PropType['timestamp'] | undefined;
+    readonly basisId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +71,9 @@ export namespace RewardBasis {
     /**
      *   property status: active
      *
-     *   display name: 'EligibleBytes'
+     *   display name: 'EntityId'
      */
-    readonly eligibleBytes: $PropType['integer'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,27 +83,39 @@ export namespace RewardBasis {
     /**
      *   property status: active
      *
+     *   display name: 'FinalizedTimestamp'
+     */
+    readonly finalizedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LeakageRatio'
+     *   display name: 'IsFinalized'
      */
-    readonly leakageRatio: $PropType['double'] | undefined;
+    readonly isFinalized: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RewardAmount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly rewardAmount: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RewardBasisId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rewardBasisId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalVerifiedBytes'
+     */
+    readonly totalVerifiedBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +149,16 @@ export interface RewardBasis extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RewardBasis';
-  primaryKeyApiName: 'rewardBasisId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RewardBasis.ObjectSet;
     props: RewardBasis.Props;
     linksType: RewardBasis.Links;
     strictProps: RewardBasis.StrictProps;
-    requiredProps: 'rewardBasisId';
+    requiredProps: 'entityId';
     apiName: 'RewardBasis';
-    description: 'The verified delivery record that forms the basis for reward allocation, only created when all gates pass.';
+    description: 'The finalized reward basis derived only from verified delivery claims that passed all five gates.';
     displayName: 'Reward Basis';
     icon: {
       type: 'blueprint';
@@ -153,16 +167,16 @@ export interface RewardBasis extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       claims: $ObjectMetadata.Link<DeliveryClaim, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'rewardBasisId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -174,15 +188,15 @@ export interface RewardBasis extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BasisTimestamp'
+       *   display name: 'BasisId'
        */
-      basisTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      basisId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +212,9 @@ export interface RewardBasis extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EligibleBytes'
+       *   display name: 'EntityId'
        */
-      eligibleBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +224,39 @@ export interface RewardBasis extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FinalizedTimestamp'
+       */
+      finalizedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LeakageRatio'
+       *   display name: 'IsFinalized'
        */
-      leakageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RewardAmount'
+       *   display name: 'OntologyVerificationState'
        */
-      rewardAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RewardBasisId'
+       *   display name: 'RepositoryAnchorId'
        */
-      rewardBasisId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalVerifiedBytes'
+       */
+      totalVerifiedBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +272,7 @@ export interface RewardBasis extends $ObjectTypeDefinition {
     };
     rid: 'ri.RewardBasis';
     status: 'ACTIVE';
-    titleProperty: 'rewardBasisId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +282,7 @@ export const RewardBasis = {
   type: 'object',
   apiName: 'RewardBasis',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'rewardBasisId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RewardBasis',

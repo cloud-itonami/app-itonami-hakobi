@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace calibrateMeasurementSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    claimId: {
-      displayName: 'ClaimId';
+    baselinePathDigest: {
+      displayName: 'BaselinePathDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,6 +35,12 @@ export namespace calibrateMeasurementSource {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,17 +53,29 @@ export namespace calibrateMeasurementSource {
       nullable: false;
       type: 'string';
     };
-    isSelfReport: {
-      displayName: 'IsSelfReport';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastCalibratedAt: {
-      displayName: 'LastCalibratedAt';
+    lastCalibratedTimestamp: {
+      displayName: 'LastCalibratedTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    leakageRatio: {
+      displayName: 'LeakageRatio';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     sourceId: {
       displayName: 'SourceId';
@@ -65,8 +89,8 @@ export namespace calibrateMeasurementSource {
       nullable: false;
       type: 'string';
     };
-    trustLevel: {
-      displayName: 'TrustLevel';
+    trustScore: {
+      displayName: 'TrustScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -86,28 +110,36 @@ export namespace calibrateMeasurementSource {
   };
 
   /**
-   * Updates the trust level and calibration timestamp for a measurement source, flagging self-report sources.
+   * Recalibrate a measurement source's trust score and baseline path digest to ensure ongoing reliability.
    */
   export interface Params {
-    readonly claimId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly baselinePathDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSelfReport: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastCalibratedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly lastCalibratedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly leakageRatio?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceId: ActionParam.PrimitiveType<'string'>;
 
     readonly sourceType: ActionParam.PrimitiveType<'string'>;
 
-    readonly trustLevel: ActionParam.PrimitiveType<'double'>;
+    readonly trustScore: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace calibrateMeasurementSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates the trust level and calibration timestamp for a measurement source, flagging self-report sources.
+     * Recalibrate a measurement source's trust score and baseline path digest to ensure ongoing reliability.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: calibrateMeasurementSource.Params,
@@ -132,29 +164,33 @@ export namespace calibrateMeasurementSource {
 }
 
 /**
- * Updates the trust level and calibration timestamp for a measurement source, flagging self-report sources.
+ * Recalibrate a measurement source's trust score and baseline path digest to ensure ongoing reliability.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [claimId]
+ * @param {ActionParam.PrimitiveType<"string">} [baselinePathDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isSelfReport
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCalibratedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastCalibratedTimestamp]
+ * @param {ActionParam.PrimitiveType<"double">} [leakageRatio]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceId
  * @param {ActionParam.PrimitiveType<"string">} sourceType
- * @param {ActionParam.PrimitiveType<"double">} trustLevel
+ * @param {ActionParam.PrimitiveType<"double">} trustScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface calibrateMeasurementSource extends ActionDefinition<calibrateMeasurementSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'calibrateMeasurementSource';
-    description: 'Updates the trust level and calibration timestamp for a measurement source, flagging self-report sources.';
+    description: "Recalibrate a measurement source's trust score and baseline path digest to ensure ongoing reliability.";
     displayName: 'Calibrate Measurement Source';
     modifiedEntities: {
       MeasurementSource: {

@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-hakobi
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.hakobideliveryverification.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-hakobi")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4438)
+    (:md/sha256 "8845f63f68f6749a9274af88d48e88238f02d13bb0cee8c779f5d9ab0745245e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "hermes/README.md")
+    (:md/role :readme)
+    (:md/bytes 1869)
+    (:md/sha256 "e50f791530e2bdc710223d3da6e3beb84bf7cc0cc205a3cef61dbff67872dacc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "hermes/profiles/hakobi/SOUL.md")
+    (:md/role :doc)
+    (:md/bytes 6700)
+    (:md/sha256 "297dcb375713482c4f27c98b1a0e9649ebc7af721c3d66b31950c1fec4c22d96"))
+
+)

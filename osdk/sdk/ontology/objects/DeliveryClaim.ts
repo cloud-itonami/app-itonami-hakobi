@@ -1,11 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VerificationGate } from './VerificationGate.js';
 import type { DemandEndpoint } from './DemandEndpoint.js';
-import type { RewardBasis } from './RewardBasis.js';
 import type { MeasurementSource } from './MeasurementSource.js';
-import type { VdtGateRecord } from './VdtGateRecord.js';
+import type { VerificationGate } from './VerificationGate.js';
+import type { RewardBasis } from './RewardBasis.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -22,23 +23,27 @@ import type {
 export namespace DeliveryClaim {
   export type PropertyKeys =
     | 'bytesDelivered'
+    | 'canonicalTargetId'
     | 'claimId'
     | 'claimStatus'
     | 'claimTimestamp'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endpointAddress'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'segmentNonce'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly demandEndpoints: DemandEndpoint.ObjectSet;
     readonly measurementSources: MeasurementSource.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly rewardBases: RewardBasis.ObjectSet;
-    readonly targetEndpoints: DemandEndpoint.ObjectSet;
-    readonly vdtGateRecords: VdtGateRecord.ObjectSet;
     readonly verificationGates: VerificationGate.ObjectSet;
   }
 
@@ -52,9 +57,15 @@ export namespace DeliveryClaim {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ClaimId'
      */
-    readonly claimId: $PropType['string'];
+    readonly claimId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +93,9 @@ export namespace DeliveryClaim {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointAddress'
+     *   display name: 'EntityId'
      */
-    readonly endpointAddress: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -97,6 +108,18 @@ export namespace DeliveryClaim {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -136,16 +159,16 @@ export interface DeliveryClaim extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DeliveryClaim';
-  primaryKeyApiName: 'claimId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DeliveryClaim.ObjectSet;
     props: DeliveryClaim.Props;
     linksType: DeliveryClaim.Links;
     strictProps: DeliveryClaim.StrictProps;
-    requiredProps: 'claimId';
+    requiredProps: 'entityId';
     apiName: 'DeliveryClaim';
-    description: 'A claim that data was delivered to a demand endpoint, subject to five verification gates before reward eligibility.';
+    description: 'A claim that data was delivered to a demand endpoint, subject to five verification gates before becoming reward-eligible.';
     displayName: 'Delivery Claim';
     icon: {
       type: 'blueprint';
@@ -154,20 +177,21 @@ export interface DeliveryClaim extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      demandEndpoints: $ObjectMetadata.Link<DemandEndpoint, true>;
       measurementSources: $ObjectMetadata.Link<MeasurementSource, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       rewardBases: $ObjectMetadata.Link<RewardBasis, true>;
-      targetEndpoints: $ObjectMetadata.Link<DemandEndpoint, true>;
-      vdtGateRecords: $ObjectMetadata.Link<VdtGateRecord, true>;
       verificationGates: $ObjectMetadata.Link<VerificationGate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'claimId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -179,9 +203,15 @@ export interface DeliveryClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ClaimId'
        */
-      claimId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      claimId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +239,9 @@ export interface DeliveryClaim extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointAddress'
+       *   display name: 'EntityId'
        */
-      endpointAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,6 +254,18 @@ export interface DeliveryClaim extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -245,7 +287,7 @@ export interface DeliveryClaim extends $ObjectTypeDefinition {
     };
     rid: 'ri.DeliveryClaim';
     status: 'ACTIVE';
-    titleProperty: 'claimId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -255,7 +297,7 @@ export const DeliveryClaim = {
   type: 'object',
   apiName: 'DeliveryClaim',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'claimId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DeliveryClaim',

@@ -17,6 +17,12 @@ export namespace submitDeliveryClaim {
       nullable: false;
       type: 'integer';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     claimId: {
       displayName: 'ClaimId';
       multiplicity: false;
@@ -47,8 +53,8 @@ export namespace submitDeliveryClaim {
       nullable: false;
       type: 'boolean';
     };
-    endpointAddress: {
-      displayName: 'EndpointAddress';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -63,6 +69,18 @@ export namespace submitDeliveryClaim {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     segmentNonce: {
@@ -86,10 +104,12 @@ export namespace submitDeliveryClaim {
   };
 
   /**
-   * Creates a new delivery claim record with initial status of pending, requiring segment nonce and endpoint binding.
+   * Submit a new delivery claim with segment nonce, bytes delivered, and initial claim status set to pending.
    */
   export interface Params {
     readonly bytesDelivered: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly claimId: ActionParam.PrimitiveType<'string'>;
 
@@ -101,11 +121,15 @@ export namespace submitDeliveryClaim {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly endpointAddress: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly segmentNonce: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace submitDeliveryClaim {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new delivery claim record with initial status of pending, requiring segment nonce and endpoint binding.
+     * Submit a new delivery claim with segment nonce, bytes delivered, and initial claim status set to pending.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitDeliveryClaim.Params,
@@ -132,21 +156,24 @@ export namespace submitDeliveryClaim {
 }
 
 /**
- * Creates a new delivery claim record with initial status of pending, requiring segment nonce and endpoint binding.
+ * Submit a new delivery claim with segment nonce, bytes delivered, and initial claim status set to pending.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} bytesDelivered
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} claimId
  * @param {ActionParam.PrimitiveType<"string">} [claimStatus]
  * @param {ActionParam.PrimitiveType<"timestamp">} [claimTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} endpointAddress
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} segmentNonce
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace submitDeliveryClaim {
 export interface submitDeliveryClaim extends ActionDefinition<submitDeliveryClaim.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitDeliveryClaim';
-    description: 'Creates a new delivery claim record with initial status of pending, requiring segment nonce and endpoint binding.';
+    description: 'Submit a new delivery claim with segment nonce, bytes delivered, and initial claim status set to pending.';
     displayName: 'Submit Delivery Claim';
     modifiedEntities: {
       DeliveryClaim: {

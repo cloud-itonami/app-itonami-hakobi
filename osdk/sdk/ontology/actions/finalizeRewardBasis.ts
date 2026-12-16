@@ -17,14 +17,14 @@ export namespace finalizeRewardBasis {
       nullable: false;
       type: 'double';
     };
-    basisTimestamp: {
-      displayName: 'BasisTimestamp';
+    basisId: {
+      displayName: 'BasisId';
       multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
+      nullable: false;
+      type: 'string';
     };
-    claimId: {
-      displayName: 'ClaimId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -41,11 +41,11 @@ export namespace finalizeRewardBasis {
       nullable: false;
       type: 'boolean';
     };
-    eligibleBytes: {
-      displayName: 'EligibleBytes';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,29 +53,41 @@ export namespace finalizeRewardBasis {
       nullable: false;
       type: 'string';
     };
+    finalizedTimestamp: {
+      displayName: 'FinalizedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    leakageRatio: {
-      displayName: 'LeakageRatio';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    rewardAmount: {
-      displayName: 'RewardAmount';
+    isFinalized: {
+      displayName: 'IsFinalized';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'boolean';
     };
-    rewardBasisId: {
-      displayName: 'RewardBasisId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    totalVerifiedBytes: {
+      displayName: 'TotalVerifiedBytes';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace finalizeRewardBasis {
   };
 
   /**
-   * Creates a reward basis record only when all five verification gates have passed and VDT gate is satisfied.
+   * Finalize a reward basis from all verified claims, making it immutable and marking it as finalized.
    */
   export interface Params {
     readonly additionalityScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly basisTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly basisId: ActionParam.PrimitiveType<'string'>;
 
-    readonly claimId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly eligibleBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly finalizedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly leakageRatio: ActionParam.PrimitiveType<'double'>;
+    readonly isFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly rewardAmount?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly rewardBasisId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalVerifiedBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace finalizeRewardBasis {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a reward basis record only when all five verification gates have passed and VDT gate is satisfied.
+     * Finalize a reward basis from all verified claims, making it immutable and marking it as finalized.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: finalizeRewardBasis.Params,
@@ -140,30 +156,32 @@ export namespace finalizeRewardBasis {
 }
 
 /**
- * Creates a reward basis record only when all five verification gates have passed and VDT gate is satisfied.
+ * Finalize a reward basis from all verified claims, making it immutable and marking it as finalized.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} additionalityScore
- * @param {ActionParam.PrimitiveType<"timestamp">} [basisTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} [claimId]
+ * @param {ActionParam.PrimitiveType<"string">} basisId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} eligibleBytes
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [finalizedTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} leakageRatio
- * @param {ActionParam.PrimitiveType<"double">} [rewardAmount]
- * @param {ActionParam.PrimitiveType<"string">} rewardBasisId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isFinalized]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalVerifiedBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface finalizeRewardBasis extends ActionDefinition<finalizeRewardBasis.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'finalizeRewardBasis';
-    description: 'Creates a reward basis record only when all five verification gates have passed and VDT gate is satisfied.';
+    description: 'Finalize a reward basis from all verified claims, making it immutable and marking it as finalized.';
     displayName: 'Finalize Reward Basis';
     modifiedEntities: {
       RewardBasis: {
