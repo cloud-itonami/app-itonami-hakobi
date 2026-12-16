@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DeliveryClaim } from './DeliveryClaim.js';
+import type { VerificationGate } from './VerificationGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,33 @@ import type {
 
 export namespace VdtGateRecord {
   export type PropertyKeys =
-    | 'claimId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'evaluationTimestamp'
+    | 'evidenceDigest'
     | 'executionMode'
-    | 'gatePassed'
     | 'governanceStatus'
+    | 'isCircularTraffic'
+    | 'ontologyVerificationState'
+    | 'recordId'
     | 'rejectionReason'
-    | 'trustScore'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'vdtRecordId';
+    | 'validationDigest';
 
   export interface Links {
-    readonly claims: $SingleLinkAccessor<DeliveryClaim>;
+    readonly verificationGate: $SingleLinkAccessor<VerificationGate>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +59,21 @@ export namespace VdtGateRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'EvaluationTimestamp'
      */
     readonly evaluationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EvidenceDigest'
+     */
+    readonly evidenceDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +83,27 @@ export namespace VdtGateRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GatePassed'
-     */
-    readonly gatePassed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsCircularTraffic'
+     */
+    readonly isCircularTraffic: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordId'
+     */
+    readonly recordId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +113,9 @@ export namespace VdtGateRecord {
     /**
      *   property status: active
      *
-     *   display name: 'TrustScore'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly trustScore: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace VdtGateRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VdtRecordId'
-     */
-    readonly vdtRecordId: $PropType['string'];
   }
   export type StrictProps = Props;
 
@@ -128,16 +149,16 @@ export interface VdtGateRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VdtGateRecord';
-  primaryKeyApiName: 'vdtRecordId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VdtGateRecord.ObjectSet;
     props: VdtGateRecord.Props;
     linksType: VdtGateRecord.Links;
     strictProps: VdtGateRecord.StrictProps;
-    requiredProps: 'vdtRecordId';
+    requiredProps: 'entityId';
     apiName: 'VdtGateRecord';
-    description: 'A record from the VDT (Verification Data Trust) gate added in hakobi.vdt, providing an additional trust layer for claims.';
+    description: "A record of a single gate evaluation within a delivery claim's verification pipeline, tracking pass/fail and evidence.";
     displayName: 'VDT Gate Record';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,24 @@ export interface VdtGateRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      claims: $ObjectMetadata.Link<DeliveryClaim, false>;
+      verificationGate: $ObjectMetadata.Link<VerificationGate, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'vdtRecordId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +200,21 @@ export interface VdtGateRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EvaluationTimestamp'
        */
       evaluationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EvidenceDigest'
+       */
+      evidenceDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,15 +224,27 @@ export interface VdtGateRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GatePassed'
-       */
-      gatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsCircularTraffic'
+       */
+      isCircularTraffic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordId'
+       */
+      recordId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +254,9 @@ export interface VdtGateRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TrustScore'
+       *   display name: 'RepositoryAnchorId'
        */
-      trustScore: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +269,10 @@ export interface VdtGateRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VdtRecordId'
-       */
-      vdtRecordId: $PropertyDef<'string', 'non-nullable', 'single'>;
     };
     rid: 'ri.VdtGateRecord';
     status: 'ACTIVE';
-    titleProperty: 'vdtRecordId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const VdtGateRecord = {
   type: 'object',
   apiName: 'VdtGateRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'vdtRecordId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VdtGateRecord',

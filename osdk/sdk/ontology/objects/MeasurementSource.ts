@@ -17,16 +17,20 @@ import type {
 
 export namespace MeasurementSource {
   export type PropertyKeys =
-    | 'claimId'
+    | 'baselinePathDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSelfReport'
-    | 'lastCalibratedAt'
+    | 'lastCalibratedTimestamp'
+    | 'leakageRatio'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceId'
     | 'sourceType'
-    | 'trustLevel'
+    | 'trustScore'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +42,15 @@ export namespace MeasurementSource {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'BaselinePathDigest'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly baselinePathDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +66,12 @@ export namespace MeasurementSource {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,21 +84,33 @@ export namespace MeasurementSource {
     /**
      *   property status: active
      *
-     *   display name: 'IsSelfReport'
+     *   display name: 'LastCalibratedTimestamp'
      */
-    readonly isSelfReport: $PropType['boolean'] | undefined;
+    readonly lastCalibratedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastCalibratedAt'
+     *   display name: 'LeakageRatio'
      */
-    readonly lastCalibratedAt: $PropType['timestamp'] | undefined;
+    readonly leakageRatio: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SourceId'
      */
-    readonly sourceId: $PropType['string'];
+    readonly sourceId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +120,9 @@ export namespace MeasurementSource {
     /**
      *   property status: active
      *
-     *   display name: 'TrustLevel'
+     *   display name: 'TrustScore'
      */
-    readonly trustLevel: $PropType['double'] | undefined;
+    readonly trustScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +156,16 @@ export interface MeasurementSource extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MeasurementSource';
-  primaryKeyApiName: 'sourceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MeasurementSource.ObjectSet;
     props: MeasurementSource.Props;
     linksType: MeasurementSource.Links;
     strictProps: MeasurementSource.StrictProps;
-    requiredProps: 'sourceId';
+    requiredProps: 'entityId';
     apiName: 'MeasurementSource';
-    description: 'A trusted measurement source used to validate delivery claims, with self-report sources having lower trust.';
+    description: 'A trusted measurement source providing baseline-path and leakage data for delivery verification.';
     displayName: 'Measurement Source';
     icon: {
       type: 'blueprint';
@@ -146,24 +174,30 @@ export interface MeasurementSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       claims: $ObjectMetadata.Link<DeliveryClaim, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sourceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'BaselinePathDigest'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      baselinePathDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +213,12 @@ export interface MeasurementSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,21 +231,33 @@ export interface MeasurementSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSelfReport'
+       *   display name: 'LastCalibratedTimestamp'
        */
-      isSelfReport: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastCalibratedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastCalibratedAt'
+       *   display name: 'LeakageRatio'
        */
-      lastCalibratedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      leakageRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SourceId'
        */
-      sourceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +267,9 @@ export interface MeasurementSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TrustLevel'
+       *   display name: 'TrustScore'
        */
-      trustLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      trustScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface MeasurementSource extends $ObjectTypeDefinition {
     };
     rid: 'ri.MeasurementSource';
     status: 'ACTIVE';
-    titleProperty: 'sourceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const MeasurementSource = {
   type: 'object',
   apiName: 'MeasurementSource',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sourceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MeasurementSource',

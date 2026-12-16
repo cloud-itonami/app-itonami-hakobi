@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   DeliveryClaim,
   DemandEndpoint,
+  RepositoryAnchor,
   MeasurementSource,
+  SekaiShushuDomain,
   RewardBasis,
   VdtGateRecord,
   VerificationGate,

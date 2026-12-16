@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateAdditionalityGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    claimId: {
-      displayName: 'ClaimId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -29,11 +29,17 @@ export namespace evaluateAdditionalityGate {
       nullable: false;
       type: 'boolean';
     };
-    evidenceHash: {
-      displayName: 'EvidenceHash';
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    evaluationTimestamp: {
+      displayName: 'EvaluationTimestamp';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,11 +53,11 @@ export namespace evaluateAdditionalityGate {
       nullable: false;
       type: 'string';
     };
-    gateResult: {
-      displayName: 'GateResult';
+    gatePassed: {
+      displayName: 'GatePassed';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
     gateType: {
       displayName: 'GateType';
@@ -63,6 +69,24 @@ export namespace evaluateAdditionalityGate {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    observedValue: {
+      displayName: 'ObservedValue';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     thresholdValue: {
@@ -86,26 +110,34 @@ export namespace evaluateAdditionalityGate {
   };
 
   /**
-   * Evaluates whether a claim demonstrates genuine external demand (additionality >= 0.3) rather than self-generated traffic.
+   * Evaluate whether a claim's traffic demonstrates genuine demand (additionality >= 0.3) rather than self-generated traffic.
    */
   export interface Params {
-    readonly claimId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evidenceHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly evaluationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly gateId: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateResult: ActionParam.PrimitiveType<'string'>;
+    readonly gatePassed?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly gateType: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly observedValue?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly thresholdValue: ActionParam.PrimitiveType<'double'>;
 
@@ -117,7 +149,7 @@ export namespace evaluateAdditionalityGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluates whether a claim demonstrates genuine external demand (additionality >= 0.3) rather than self-generated traffic.
+     * Evaluate whether a claim's traffic demonstrates genuine demand (additionality >= 0.3) rather than self-generated traffic.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateAdditionalityGate.Params,
@@ -132,21 +164,25 @@ export namespace evaluateAdditionalityGate {
 }
 
 /**
- * Evaluates whether a claim demonstrates genuine external demand (additionality >= 0.3) rather than self-generated traffic.
+ * Evaluate whether a claim's traffic demonstrates genuine demand (additionality >= 0.3) rather than self-generated traffic.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [claimId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [evidenceHash]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [evaluationTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} gateId
- * @param {ActionParam.PrimitiveType<"string">} gateResult
+ * @param {ActionParam.PrimitiveType<"boolean">} [gatePassed]
  * @param {ActionParam.PrimitiveType<"string">} gateType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"double">} [observedValue]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} thresholdValue
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace evaluateAdditionalityGate {
 export interface evaluateAdditionalityGate extends ActionDefinition<evaluateAdditionalityGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateAdditionalityGate';
-    description: 'Evaluates whether a claim demonstrates genuine external demand (additionality >= 0.3) rather than self-generated traffic.';
+    description: "Evaluate whether a claim's traffic demonstrates genuine demand (additionality >= 0.3) rather than self-generated traffic.";
     displayName: 'Evaluate Additionality Gate';
     modifiedEntities: {
       VerificationGate: {

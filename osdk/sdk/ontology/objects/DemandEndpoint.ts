@@ -17,16 +17,19 @@ import type {
 
 export namespace DemandEndpoint {
   export type PropertyKeys =
-    | 'claimId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'demandVolume'
     | 'egressPermitted'
+    | 'endpointAddress'
     | 'endpointId'
-    | 'endpointLabel'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastVerifiedAt'
+    | 'isGenuineDemand'
+    | 'lastActiveTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -38,9 +41,9 @@ export namespace DemandEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'ClaimId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly claimId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,7 +55,7 @@ export namespace DemandEndpoint {
      *
      *   display name: 'DemandVolume'
      */
-    readonly demandVolume: $PropType['integer'] | undefined;
+    readonly demandVolume: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +65,21 @@ export namespace DemandEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'EndpointId'
+     *   display name: 'EndpointAddress'
      */
-    readonly endpointId: $PropType['string'];
+    readonly endpointAddress: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EndpointLabel'
+     *   display name: 'EndpointId'
      */
-    readonly endpointLabel: $PropType['string'] | undefined;
+    readonly endpointId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -86,15 +95,27 @@ export namespace DemandEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsGenuineDemand'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isGenuineDemand: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'LastActiveTimestamp'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly lastActiveTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface DemandEndpoint extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DemandEndpoint';
-  primaryKeyApiName: 'endpointId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DemandEndpoint.ObjectSet;
     props: DemandEndpoint.Props;
     linksType: DemandEndpoint.Links;
     strictProps: DemandEndpoint.StrictProps;
-    requiredProps: 'endpointId';
+    requiredProps: 'entityId';
     apiName: 'DemandEndpoint';
-    description: 'A network endpoint representing a location where data demand exists and delivery is verified against.';
+    description: 'A network endpoint representing genuine demand for data delivery, used to validate additionality.';
     displayName: 'Demand Endpoint';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,24 @@ export interface DemandEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       claims: $ObjectMetadata.Link<DeliveryClaim, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'endpointId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ClaimId'
+       *   display name: 'CanonicalTargetId'
        */
-      claimId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -175,7 +196,7 @@ export interface DemandEndpoint extends $ObjectTypeDefinition {
        *
        *   display name: 'DemandVolume'
        */
-      demandVolume: $PropertyDef<'integer', 'nullable', 'single'>;
+      demandVolume: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +206,21 @@ export interface DemandEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EndpointId'
+       *   display name: 'EndpointAddress'
        */
-      endpointId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      endpointAddress: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EndpointLabel'
+       *   display name: 'EndpointId'
        */
-      endpointLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      endpointId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +236,27 @@ export interface DemandEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsGenuineDemand'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isGenuineDemand: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'LastActiveTimestamp'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastActiveTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface DemandEndpoint extends $ObjectTypeDefinition {
     };
     rid: 'ri.DemandEndpoint';
     status: 'ACTIVE';
-    titleProperty: 'endpointId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const DemandEndpoint = {
   type: 'object',
   apiName: 'DemandEndpoint',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'endpointId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DemandEndpoint',

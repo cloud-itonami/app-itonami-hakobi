@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-hakobi")
   (:iri-base "https://itonami.cloud/ns/hakobi-delivery-verification#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :hakobi-delivery-verification/DeliveryClaim
     (:extends [:kotoba/Resource])
-    (:implements [:hakobi-delivery-verification/DomainGovernedArtifact])
-    (:primary-key :hakobi-delivery-verification/claimId)
-    (:required [:hakobi-delivery-verification/claimId :hakobi-delivery-verification/segmentNonce :hakobi-delivery-verification/bytesDelivered :hakobi-delivery-verification/endpointAddress :hakobi-delivery-verification/claimTimestamp :hakobi-delivery-verification/claimStatus])
-    (:invariant "A claim can only transition to verified status when all five verification gates pass and the VDT gate is satisfied.")
-    (:meaning "Governs the state transitions of a delivery claim from pending through verification to verified or rejected."))
-
-  (class :hakobi-delivery-verification/VerificationGate
-    (:extends [:kotoba/Resource])
-    (:implements [:hakobi-delivery-verification/DomainGovernedArtifact])
-    (:primary-key :hakobi-delivery-verification/gateId)
-    (:required [:hakobi-delivery-verification/gateId :hakobi-delivery-verification/gateType :hakobi-delivery-verification/thresholdValue :hakobi-delivery-verification/gateResult :hakobi-delivery-verification/evidenceHash :hakobi-delivery-verification/claimId])
-    (:invariant "Claims with additionality below 0.3 must be rejected with insufficient-evidence status.")
-    (:meaning "Enforces the minimum additionality score of 0.3 to distinguish genuine demand from self-generated traffic."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hakobi-delivery-verification/entityId)
+    (:required [:hakobi-delivery-verification/entityId :hakobi-delivery-verification/claimId :hakobi-delivery-verification/segmentNonce :hakobi-delivery-verification/bytesDelivered :hakobi-delivery-verification/claimTimestamp :hakobi-delivery-verification/claimStatus])
+    (:invariant "A DeliveryClaim transitions from pending to verified only when all five VerificationGates pass; any gate failure sets status to insufficient")
+    (:meaning "governs"))
 
   (class :hakobi-delivery-verification/DemandEndpoint
     (:extends [:kotoba/Resource])
-    (:implements [:hakobi-delivery-verification/DomainGovernedArtifact])
-    (:primary-key :hakobi-delivery-verification/endpointId)
-    (:required [:hakobi-delivery-verification/endpointId :hakobi-delivery-verification/endpointLabel :hakobi-delivery-verification/demandVolume :hakobi-delivery-verification/isActive :hakobi-delivery-verification/lastVerifiedAt :hakobi-delivery-verification/claimId])
-    (:invariant "Claims with leakage ratio exceeding 0.5 must be rejected with rejected-circular-traffic status.")
-    (:meaning "Prevents Sybil farming by detecting and rejecting claims with circular traffic leakage above 0.5."))
-
-  (class :hakobi-delivery-verification/RewardBasis
-    (:extends [:kotoba/Resource])
-    (:implements [:hakobi-delivery-verification/DomainGovernedArtifact])
-    (:primary-key :hakobi-delivery-verification/rewardBasisId)
-    (:required [:hakobi-delivery-verification/rewardBasisId :hakobi-delivery-verification/eligibleBytes :hakobi-delivery-verification/additionalityScore :hakobi-delivery-verification/leakageRatio :hakobi-delivery-verification/rewardAmount :hakobi-delivery-verification/basisTimestamp :hakobi-delivery-verification/claimId])
-    (:invariant "No two claims may share the same segmentNonce; duplicates must be rejected as rejected-double-count.")
-    (:meaning "Ensures uniqueness of segment nonces to prevent double-counting of delivery evidence."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hakobi-delivery-verification/entityId)
+    (:required [:hakobi-delivery-verification/entityId :hakobi-delivery-verification/endpointId :hakobi-delivery-verification/endpointAddress :hakobi-delivery-verification/demandVolume :hakobi-delivery-verification/lastActiveTimestamp :hakobi-delivery-verification/isGenuineDemand])
+    (:invariant "The additionality score must be >= 0.3 to pass the additionality gate; traffic below this threshold is classified as self-generated and inel")
+    (:meaning "invariant"))
 
   (class :hakobi-delivery-verification/MeasurementSource
     (:extends [:kotoba/Resource])
-    (:implements [:hakobi-delivery-verification/DomainGovernedArtifact])
-    (:primary-key :hakobi-delivery-verification/sourceId)
-    (:required [:hakobi-delivery-verification/sourceId :hakobi-delivery-verification/sourceType :hakobi-delivery-verification/trustLevel :hakobi-delivery-verification/isSelfReport :hakobi-delivery-verification/lastCalibratedAt :hakobi-delivery-verification/claimId])
-    (:invariant "A claim cannot be verified solely on self-report measurement sources; at least one independent source must contribute.")
-    (:meaning "Establishes trust hierarchy among measurement sources, ensuring self-report alone cannot meet thresholds."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hakobi-delivery-verification/entityId)
+    (:required [:hakobi-delivery-verification/entityId :hakobi-delivery-verification/sourceId :hakobi-delivery-verification/sourceType :hakobi-delivery-verification/trustScore :hakobi-delivery-verification/baselinePathDigest :hakobi-delivery-verification/leakageRatio :hakobi-delivery-verification/lastCalibratedTimestamp])
+    (:invariant "The leakage ratio must be <= 0.5; exceeding this boundary indicates circular or Sybil traffic and triggers rejection.")
+    (:meaning "invariant"))
+
+  (class :hakobi-delivery-verification/RewardBasis
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hakobi-delivery-verification/entityId)
+    (:required [:hakobi-delivery-verification/entityId :hakobi-delivery-verification/basisId :hakobi-delivery-verification/totalVerifiedBytes :hakobi-delivery-verification/additionalityScore :hakobi-delivery-verification/finalizedTimestamp :hakobi-delivery-verification/isFinalized])
+    (:invariant "A self-report measurement source alone cannot satisfy the measurement-source gate; independent or counterparty-attested sources with suffici")
+    (:meaning "governs"))
+
+  (class :hakobi-delivery-verification/VerificationGate
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hakobi-delivery-verification/entityId)
+    (:required [:hakobi-delivery-verification/entityId :hakobi-delivery-verification/gateId :hakobi-delivery-verification/gateType :hakobi-delivery-verification/thresholdValue :hakobi-delivery-verification/observedValue :hakobi-delivery-verification/gatePassed :hakobi-delivery-verification/evaluationTimestamp])
+    (:invariant "Each segmentNonce must be unique across all DeliveryClaims; duplicate nonces result in rejected-double-count status.")
+    (:meaning "invariant"))
 
   (class :hakobi-delivery-verification/VdtGateRecord
     (:extends [:kotoba/Resource])
-    (:implements [:hakobi-delivery-verification/DomainGovernedArtifact])
-    (:primary-key :hakobi-delivery-verification/vdtRecordId)
-    (:required [:hakobi-delivery-verification/vdtRecordId :hakobi-delivery-verification/trustScore :hakobi-delivery-verification/gatePassed :hakobi-delivery-verification/evaluationTimestamp :hakobi-delivery-verification/rejectionReason :hakobi-delivery-verification/claimId])
-    (:invariant "No reward basis may be created for a claim whose VDT gate record shows gatePassed as false.")
-    (:meaning "Applies the VDT (Verification Data Trust) gate as an additional trust layer before reward finalization."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hakobi-delivery-verification/entityId)
+    (:required [:hakobi-delivery-verification/entityId :hakobi-delivery-verification/recordId :hakobi-delivery-verification/evidenceDigest :hakobi-delivery-verification/rejectionReason :hakobi-delivery-verification/isCircularTraffic :hakobi-delivery-verification/evaluationTimestamp])
+    (:invariant "Once a RewardBasis is finalized (isFinalized = true), it cannot be modified; only new verified claims can form subsequent reward bases.")
+    (:meaning "invariant"))
 
-  (relation :hakobi-delivery-verification/claimHasVerificationGate
-    (:from :hakobi-delivery-verification/DeliveryClaim)
-    (:to :hakobi-delivery-verification/VerificationGate)
-    (:foreign-key :hakobi-delivery-verification/claimId))
-
-  (relation :hakobi-delivery-verification/claimTargetsEndpoint
+  (relation :hakobi-delivery-verification/claimToDemandEndpoint
     (:from :hakobi-delivery-verification/DeliveryClaim)
     (:to :hakobi-delivery-verification/DemandEndpoint)
-    (:foreign-key :hakobi-delivery-verification/claimId))
+    (:foreign-key :hakobi-delivery-verification/entityId))
 
-  (relation :hakobi-delivery-verification/verifiedClaimYieldsRewardBasis
-    (:from :hakobi-delivery-verification/DeliveryClaim)
-    (:to :hakobi-delivery-verification/RewardBasis)
-    (:foreign-key :hakobi-delivery-verification/claimId))
-
-  (relation :hakobi-delivery-verification/claimUsesMeasurementSource
+  (relation :hakobi-delivery-verification/claimToMeasurementSource
     (:from :hakobi-delivery-verification/DeliveryClaim)
     (:to :hakobi-delivery-verification/MeasurementSource)
-    (:foreign-key :hakobi-delivery-verification/claimId))
+    (:foreign-key :hakobi-delivery-verification/entityId))
 
-  (relation :hakobi-delivery-verification/claimSubjectToVdtGate
+  (relation :hakobi-delivery-verification/claimToVerificationGate
     (:from :hakobi-delivery-verification/DeliveryClaim)
+    (:to :hakobi-delivery-verification/VerificationGate)
+    (:foreign-key :hakobi-delivery-verification/entityId))
+
+  (relation :hakobi-delivery-verification/verificationGateToVdtRecord
+    (:from :hakobi-delivery-verification/VerificationGate)
     (:to :hakobi-delivery-verification/VdtGateRecord)
-    (:foreign-key :hakobi-delivery-verification/claimId))
+    (:foreign-key :hakobi-delivery-verification/entityId))
+
+  (relation :hakobi-delivery-verification/verifiedClaimToRewardBasis
+    (:from :hakobi-delivery-verification/DeliveryClaim)
+    (:to :hakobi-delivery-verification/RewardBasis)
+    (:foreign-key :hakobi-delivery-verification/entityId))
+
+  (cross-relation :hakobi-delivery-verification/hakobiDeliveryVerificationToRepositoryAnchor
+    (:from :hakobi-delivery-verification/DeliveryClaim)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :hakobi-delivery-verification/repositoryAnchorId))
+
+  (cross-relation :hakobi-delivery-verification/hakobiDeliveryVerificationToCanonicalParent
+    (:from :hakobi-delivery-verification/DeliveryClaim)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :hakobi-delivery-verification/canonicalTargetId))
 
   (action :hakobi-delivery-verification/submit-delivery-claim
     (:target :hakobi-delivery-verification/DeliveryClaim)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new delivery claim record with initial status of pending, requiring segment nonce and endpoint binding."))
+    (:meaning "Submit a new delivery claim with segment nonce, bytes delivered, and initial claim status set to pending."))
 
   (action :hakobi-delivery-verification/evaluate-additionality-gate
     (:target :hakobi-delivery-verification/VerificationGate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluates whether a claim demonstrates genuine external demand (additionality >= 0.3) rather than self-generated traffic."))
+    (:meaning "Evaluate whether a claim's traffic demonstrates genuine demand (additionality >= 0.3) rather than self-generated traffic."))
 
   (action :hakobi-delivery-verification/detect-circular-traffic
-    (:target :hakobi-delivery-verification/VerificationGate)
+    (:target :hakobi-delivery-verification/VdtGateRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Computes the leakage ratio for a claim and rejects if circular/Sybil traffic exceeds 0.5 threshold."))
-
-  (action :hakobi-delivery-verification/finalize-reward-basis
-    (:target :hakobi-delivery-verification/RewardBasis)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Creates a reward basis record only when all five verification gates have passed and VDT gate is satisfied."))
+    (:meaning "Check for circular or Sybil traffic patterns and set leakage ratio; reject if leakage exceeds 0.5."))
 
   (action :hakobi-delivery-verification/calibrate-measurement-source
     (:target :hakobi-delivery-verification/MeasurementSource)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates the trust level and calibration timestamp for a measurement source, flagging self-report sources."))
+    (:meaning "Recalibrate a measurement source's trust score and baseline path digest to ensure ongoing reliability."))
+
+  (action :hakobi-delivery-verification/finalize-reward-basis
+    (:target :hakobi-delivery-verification/RewardBasis)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize a reward basis from all verified claims, making it immutable and marking it as finalized."))
 
 )

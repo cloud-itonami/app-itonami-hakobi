@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-hakobi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,45 +128,24 @@ export const objDeliveryClaim = defineObject({
   apiName: "DeliveryClaim",
   displayName: "Delivery Claim",
   pluralDisplayName: "Delivery Claims",
-  description: "A claim that data was delivered to a demand endpoint, subject to five verification gates before reward eligibility.",
-  primaryKeyPropertyApiName: "claimId",
-  titlePropertyApiName: "claimId",
+  description: "A claim that data was delivered to a demand endpoint, subject to five verification gates before becoming reward-eligible.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     claimId: str(),
     segmentNonce: str(),
     bytesDelivered: int(),
-    endpointAddress: str(),
     claimTimestamp: ts(),
     claimStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objVerificationGate = defineObject({
-  apiName: "VerificationGate",
-  displayName: "Verification Gate",
-  pluralDisplayName: "Verification Gates",
-  description: "A single gate in the five-gate verification pipeline that a delivery claim must pass.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    gateId: str(),
-    gateType: str(),
-    thresholdValue: dbl(),
-    gateResult: str(),
-    evidenceHash: str(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,46 +155,24 @@ export const objDemandEndpoint = defineObject({
   apiName: "DemandEndpoint",
   displayName: "Demand Endpoint",
   pluralDisplayName: "Demand Endpoints",
-  description: "A network endpoint representing a location where data demand exists and delivery is verified against.",
-  primaryKeyPropertyApiName: "endpointId",
-  titlePropertyApiName: "endpointId",
+  description: "A network endpoint representing genuine demand for data delivery, used to validate additionality.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     endpointId: str(),
-    endpointLabel: str(),
-    demandVolume: int(),
-    isActive: bool(),
-    lastVerifiedAt: ts(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objRewardBasis = defineObject({
-  apiName: "RewardBasis",
-  displayName: "Reward Basis",
-  pluralDisplayName: "Reward Basises",
-  description: "The verified delivery record that forms the basis for reward allocation, only created when all gates pass.",
-  primaryKeyPropertyApiName: "rewardBasisId",
-  titlePropertyApiName: "rewardBasisId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    rewardBasisId: str(),
-    eligibleBytes: int(),
-    additionalityScore: dbl(),
-    leakageRatio: dbl(),
-    rewardAmount: dbl(),
-    basisTimestamp: ts(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    endpointAddress: str(),
+    demandVolume: dbl(),
+    lastActiveTimestamp: ts(),
+    isGenuineDemand: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,21 +182,80 @@ export const objMeasurementSource = defineObject({
   apiName: "MeasurementSource",
   displayName: "Measurement Source",
   pluralDisplayName: "Measurement Sources",
-  description: "A trusted measurement source used to validate delivery claims, with self-report sources having lower trust.",
-  primaryKeyPropertyApiName: "sourceId",
-  titlePropertyApiName: "sourceId",
+  description: "A trusted measurement source providing baseline-path and leakage data for delivery verification.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
+    entityId: str(),
     sourceId: str(),
     sourceType: str(),
-    trustLevel: dbl(),
-    isSelfReport: bool(),
-    lastCalibratedAt: ts(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    trustScore: dbl(),
+    baselinePathDigest: str(),
+    leakageRatio: dbl(),
+    lastCalibratedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objRewardBasis = defineObject({
+  apiName: "RewardBasis",
+  displayName: "Reward Basis",
+  pluralDisplayName: "Reward Basises",
+  description: "The finalized reward basis derived only from verified delivery claims that passed all five gates.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    basisId: str(),
+    totalVerifiedBytes: int(),
+    additionalityScore: dbl(),
+    finalizedTimestamp: ts(),
+    isFinalized: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objVerificationGate = defineObject({
+  apiName: "VerificationGate",
+  displayName: "Verification Gate",
+  pluralDisplayName: "Verification Gates",
+  description: "A single verification gate (one of five) that a delivery claim must pass to become reward-eligible.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    gateId: str(),
+    gateType: str(),
+    thresholdValue: dbl(),
+    observedValue: dbl(),
+    gatePassed: bool(),
+    evaluationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,57 +265,37 @@ export const objVdtGateRecord = defineObject({
   apiName: "VdtGateRecord",
   displayName: "VDT Gate Record",
   pluralDisplayName: "VDT Gate Records",
-  description: "A record from the VDT (Verification Data Trust) gate added in hakobi.vdt, providing an additional trust layer for claims.",
-  primaryKeyPropertyApiName: "vdtRecordId",
-  titlePropertyApiName: "vdtRecordId",
+  description: "A record of a single gate evaluation within a delivery claim's verification pipeline, tracking pass/fail and evidence.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    vdtRecordId: str(),
-    trustScore: dbl(),
-    gatePassed: bool(),
-    evaluationTimestamp: ts(),
+    entityId: str(),
+    recordId: str(),
+    evidenceDigest: str(),
     rejectionReason: str(),
-    claimId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCircularTraffic: bool(),
+    evaluationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkClaimHasVerificationGate = defineLink({
-  apiName: "claimHasVerificationGate",
+export const linkClaimToDemandEndpoint = defineLink({
+  apiName: "claimToDemandEndpoint",
   one: {
     object: objDeliveryClaim,
     metadata: {
-      apiName: "verificationGates",
-      displayName: "verificationGates",
-      pluralDisplayName: "verificationGates",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVerificationGate,
-    metadata: {
-      apiName: "claims",
-      displayName: "claims",
-      pluralDisplayName: "claims",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "claimId",
-});
-
-export const linkClaimTargetsEndpoint = defineLink({
-  apiName: "claimTargetsEndpoint",
-  one: {
-    object: objDeliveryClaim,
-    metadata: {
-      apiName: "targetEndpoints",
-      displayName: "targetEndpoints",
-      pluralDisplayName: "targetEndpoints",
+      apiName: "demandEndpoints",
+      displayName: "demandEndpoints",
+      pluralDisplayName: "demandEndpoints",
       visibility: "NORMAL",
     },
   },
@@ -268,34 +308,11 @@ export const linkClaimTargetsEndpoint = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "claimId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkVerifiedClaimYieldsRewardBasis = defineLink({
-  apiName: "verifiedClaimYieldsRewardBasis",
-  one: {
-    object: objDeliveryClaim,
-    metadata: {
-      apiName: "rewardBases",
-      displayName: "rewardBases",
-      pluralDisplayName: "rewardBases",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objRewardBasis,
-    metadata: {
-      apiName: "claims",
-      displayName: "claims",
-      pluralDisplayName: "claims",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "claimId",
-});
-
-export const linkClaimUsesMeasurementSource = defineLink({
-  apiName: "claimUsesMeasurementSource",
+export const linkClaimToMeasurementSource = defineLink({
+  apiName: "claimToMeasurementSource",
   one: {
     object: objDeliveryClaim,
     metadata: {
@@ -314,22 +331,22 @@ export const linkClaimUsesMeasurementSource = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "claimId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkClaimSubjectToVdtGate = defineLink({
-  apiName: "claimSubjectToVdtGate",
+export const linkClaimToVerificationGate = defineLink({
+  apiName: "claimToVerificationGate",
   one: {
     object: objDeliveryClaim,
     metadata: {
-      apiName: "vdtGateRecords",
-      displayName: "vdtGateRecords",
-      pluralDisplayName: "vdtGateRecords",
+      apiName: "verificationGates",
+      displayName: "verificationGates",
+      pluralDisplayName: "verificationGates",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objVdtGateRecord,
+    object: objVerificationGate,
     metadata: {
       apiName: "claims",
       displayName: "claims",
@@ -337,20 +354,112 @@ export const linkClaimSubjectToVdtGate = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "claimId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkVerificationGateToVdtRecord = defineLink({
+  apiName: "verificationGateToVdtRecord",
+  one: {
+    object: objVerificationGate,
+    metadata: {
+      apiName: "vdtRecords",
+      displayName: "vdtRecords",
+      pluralDisplayName: "vdtRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVdtGateRecord,
+    metadata: {
+      apiName: "verificationGate",
+      displayName: "verificationGate",
+      pluralDisplayName: "verificationGate",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkVerifiedClaimToRewardBasis = defineLink({
+  apiName: "verifiedClaimToRewardBasis",
+  one: {
+    object: objDeliveryClaim,
+    metadata: {
+      apiName: "rewardBases",
+      displayName: "rewardBases",
+      pluralDisplayName: "rewardBases",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRewardBasis,
+    metadata: {
+      apiName: "claims",
+      displayName: "claims",
+      pluralDisplayName: "claims",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hakobiDeliveryVerificationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "hakobiDeliveryVerificationGovernedRecords",
+      displayName: "hakobiDeliveryVerificationGovernedRecords",
+      pluralDisplayName: "hakobiDeliveryVerificationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeliveryClaim,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "hakobiDeliveryVerificationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "hakobiDeliveryVerificationDomainItems",
+      displayName: "hakobiDeliveryVerificationDomainItems",
+      pluralDisplayName: "hakobiDeliveryVerificationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeliveryClaim,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSubmitDeliveryClaim = defineCreateObjectAction({
   objectType: objDeliveryClaim,
   apiName: "submit-delivery-claim",
   displayName: "Submit Delivery Claim",
-  description: "Creates a new delivery claim record with initial status of pending, requiring segment nonce and endpoint binding.",
+  description: "Submit a new delivery claim with segment nonce, bytes delivered, and initial claim status set to pending.",
   status: "active",
   parameterConfiguration: {
+    entityId: reqStr(),
     claimId: reqStr(),
     segmentNonce: reqStr(),
     bytesDelivered: reqInt(),
-    endpointAddress: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -363,13 +472,13 @@ export const actionEvaluateAdditionalityGate = defineCreateObjectAction({
   objectType: objVerificationGate,
   apiName: "evaluate-additionality-gate",
   displayName: "Evaluate Additionality Gate",
-  description: "Evaluates whether a claim demonstrates genuine external demand (additionality >= 0.3) rather than self-generated traffic.",
+  description: "Evaluate whether a claim's traffic demonstrates genuine demand (additionality >= 0.3) rather than self-generated traffic.",
   status: "active",
   parameterConfiguration: {
+    entityId: reqStr(),
     gateId: reqStr(),
     gateType: reqStr(),
     thresholdValue: reqDbl(),
-    gateResult: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,35 +488,16 @@ export const actionEvaluateAdditionalityGate = defineCreateObjectAction({
 });
 
 export const actionDetectCircularTraffic = defineCreateObjectAction({
-  objectType: objVerificationGate,
+  objectType: objVdtGateRecord,
   apiName: "detect-circular-traffic",
   displayName: "Detect Circular Traffic",
-  description: "Computes the leakage ratio for a claim and rejects if circular/Sybil traffic exceeds 0.5 threshold.",
+  description: "Check for circular or Sybil traffic patterns and set leakage ratio; reject if leakage exceeds 0.5.",
   status: "active",
   parameterConfiguration: {
-    gateId: reqStr(),
-    gateType: reqStr(),
-    thresholdValue: reqDbl(),
-    gateResult: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFinalizeRewardBasis = defineCreateObjectAction({
-  objectType: objRewardBasis,
-  apiName: "finalize-reward-basis",
-  displayName: "Finalize Reward Basis",
-  description: "Creates a reward basis record only when all five verification gates have passed and VDT gate is satisfied.",
-  status: "active",
-  parameterConfiguration: {
-    rewardBasisId: reqStr(),
-    eligibleBytes: reqInt(),
-    additionalityScore: reqDbl(),
-    leakageRatio: reqDbl(),
+    entityId: reqStr(),
+    recordId: reqStr(),
+    evidenceDigest: reqStr(),
+    rejectionReason: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -420,13 +510,32 @@ export const actionCalibrateMeasurementSource = defineCreateObjectAction({
   objectType: objMeasurementSource,
   apiName: "calibrate-measurement-source",
   displayName: "Calibrate Measurement Source",
-  description: "Updates the trust level and calibration timestamp for a measurement source, flagging self-report sources.",
+  description: "Recalibrate a measurement source's trust score and baseline path digest to ensure ongoing reliability.",
   status: "active",
   parameterConfiguration: {
+    entityId: reqStr(),
     sourceId: reqStr(),
     sourceType: reqStr(),
-    trustLevel: reqDbl(),
-    isSelfReport: reqBool(),
+    trustScore: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFinalizeRewardBasis = defineCreateObjectAction({
+  objectType: objRewardBasis,
+  apiName: "finalize-reward-basis",
+  displayName: "Finalize Reward Basis",
+  description: "Finalize a reward basis from all verified claims, making it immutable and marking it as finalized.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    basisId: reqStr(),
+    totalVerifiedBytes: reqInt(),
+    additionalityScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
